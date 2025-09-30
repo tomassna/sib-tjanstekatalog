@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biobank Sverige - Tjänstematris</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: #00b5e2;
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 0.95em;
+            opacity: 0.95;
+            margin-top: 5px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .intro-section {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .intro-section h1 {
+            color: #00b5e2;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .intro-section p {
+            color: #666;
+            font-size: 1.05em;
+            margin-bottom: 10px;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-title {
+            font-size: 1.4em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: none;
+        }
+
+        .clear-btn:hover {
+            background: #c0392b;
+        }
+
+        .export-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .export-btn:hover {
+            background: #229954;
+        }
+
+        .filter-category {
+            margin-bottom: 20px;
+        }
+
+        .filter-category-title {
+            font-size: 1.05em;
+            color: #00b5e2;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .filter-option:hover {
+            border-color: #00b5e2;
+            background: #e8f8fc;
+        }
+
+        .filter-option.active {
+            background: #00b5e2;
+            border-color: #00b5e2;
+            color: white;
+        }
+
+        .filter-option input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #00b5e2;
+        }
+
+        .filter-option label {
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .results-summary {
+            background: #e8f8fc;
+            padding: 15px 20px;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            border-left: 4px solid #00b5e2;
+        }
+
+        .results-summary-text {
+            font-size: 1.05em;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .matrix-container {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        .matrix-table thead tr:first-child th {
+            background: #00b5e2;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #0099c2;
+        }
+
+        .matrix-table thead tr:nth-child(2) th {
+            background: #33c4e8;
+            color: white;
+            padding: 12px 10px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #00b5e2;
+            font-size: 0.95em;
+        }
+
+        .matrix-table thead tr:nth-child(3) th {
+            background: #f8f9fa;
+            color: #333;
+            padding: 12px 10px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #dee2e6;
+            font-size: 0.9em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .matrix-table thead tr:nth-child(3) th:first-child {
+            background: white;
+            text-align: left;
+            font-weight: 700;
+            color: #00b5e2;
+        }
+
+        .matrix-table tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .matrix-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .matrix-table tbody th {
+            text-align: left;
+            padding: 12px 15px;
+            font-weight: 600;
+            color: #555;
+            background: #fafbfc;
+            border-right: 2px solid #dee2e6;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            font-size: 0.9em;
+        }
+
+        .matrix-table tbody td {
+            text-align: center;
+            padding: 12px 10px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.85em;
+        }
+
+        .status-yes {
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .status-no {
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .status-partial {
+            background: #fff3cd;
+            color: #856404;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            font-size: 0.8em;
+        }
+
+        .category-row {
+            background: #e8f8fc !important;
+            font-weight: 700;
+            color: #00b5e2;
+        }
+
+        .category-row th {
+            background: #e8f8fc !important;
+            padding: 10px 15px !important;
+            font-size: 0.95em;
+        }
+
+        .no-results {
+            background: white;
+            padding: 60px 30px;
+            text-align: center;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .no-results-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-results-text {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .legend {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .legend-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                text-align: center;
+            }
+
+            .filter-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-controls {
+                width: 100%;
+            }
+
+            .clear-btn,
+            .export-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🔬 Biobank Sverige</div>
+            <div class="tagline">En nationell infrastruktur för biobankning</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="intro-section">
+            <h1>Tjänstematris - Sjukhus och deras tjänster</h1>
+            <p>Nedan visas en komplett matris över alla sjukhus och vilka tjänster de erbjuder.</p>
+            <p>Använd filtren för att endast visa sjukhus som erbjuder de specifika tjänster du söker.</p>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-header">
+                <h2 class="filter-title">Filtrera sjukhus</h2>
+                <div class="filter-controls">
+                    <button class="clear-btn" id="clearBtn">✕ Rensa alla filter</button>
+                    <button class="export-btn" id="exportBtn">📄 Exportera resultat</button>
+                </div>
+            </div>
+
+            <div class="filter-category">
+                <div class="filter-category-title">Provbeställning</div>
+                <div class="filter-options" id="provbestallningFilters"></div>
+            </div>
+
+            <div class="filter-category">
+                <div class="filter-category-title">Provhantering</div>
+                <div class="filter-options" id="provhanteringFilters"></div>
+            </div>
+
+            <div class="filter-category">
+                <div class="filter-category-title">Frysning & Förvaring</div>
+                <div class="filter-options" id="frysningFilters"></div>
+            </div>
+
+            <div class="filter-category">
+                <div class="filter-category-title">Provdata</div>
+                <div class="filter-options" id="provdataFilters"></div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Förklaring:</div>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #d4edda;"></div>
+                    <span>Ja - Tjänsten erbjuds</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #f8d7da;"></div>
+                    <span>Nej - Tjänsten erbjuds inte</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #fff3cd;"></div>
+                    <span>Delvis/Tidsbegränsat - Med specifikation</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-summary" id="resultsSummary">
+            <span class="results-summary-text">Visar alla 3 sjukhus</span>
+        </div>
+
+        <div class="matrix-container" id="matrixContainer"></div>
+    </div>
+
+    <script>
+        const data = {
+    "Sjukvårdsregioner":
+    [
+        {
+            "namn": " Norra",
+            "huvudmän":
+            [
+                {
+                    "name": "Region Västerbotten",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Lycksele sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Skellefteå sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Norrlands Universitetssjukhus, Umeå",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Norrbotten",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Gällivare sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Kalix sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Kiruna sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Piteå sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sunderby sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Västernorrland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Sollefteå sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sundsvall sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Örnsköldsviks sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Jämtland Härjedalen",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Östersunds sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "namn": "Mellansverige",
+            "huvudmän":
+            [
+                {
+                    "namn": "Region Örebro län",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Örebro Universitetssjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Dygnet runt"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Karlskoga lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Dygnet runt"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Lindesbergs lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Dygnet runt"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Södermanland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Mälarsjukhuset Eskilstuna",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Kullbergska sjukhuset, Kartrineholm",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Nyköpings lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Värmland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Centralsjukhuset Karlstad",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sjukhuset Arvika",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sjukhuset Torsby",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Västmanland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Västmanlands sjukhus Västerås",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Västmanlands sjukhus Fagersta",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Västmanlands sjukhus Köping",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Västmanlands sjukhus Sala",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Uppsala",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Akademiska sjukhuset, Uppsala",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Dygnet runt"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Enköping lasarettet",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Dalarna",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Falu lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Avesta lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Borlänge sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Ludvika lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Mora lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Säters sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Gävleborg",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Gävle sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Bollnäs sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Hudiksvalls sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Ljusdals närsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sandvikens närsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Söderhamns närsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "namn": "Stockholm-Gotland",
+            "huvudmän":
+            [
+                {
+                    "namn": "Region Stockholm",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Karolinska Universitetssjukhuset, Solna",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "Barnsjukhuset Martina",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Bromma sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Capio S:t Görans sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Dalens sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Danderyds sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "Ersta sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Handens sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Jakobsbergs sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Karolinska Universitetssjukhuset, Huddinge",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "Löwenströmska sjukhuset",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Maria sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Nacka sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Norrtälje sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Rosenlunds sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "S:t Eriks ögonsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sabbatsbergs sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sollentuna sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Sophiahemmet",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Södersjukhuset",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Södertälje sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Gotland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Visby lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Karolinska Institutet",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "KI Biobank",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Kanske",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "namn": "Västra",
+            "huvudmän":
+            [
+                {
+                    "namn": "Västra Götalandsregionen",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "(SU) Sahlgrenska sjukhuset, Göteborg",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "(SU) Östra sjukhuset, Göteborg",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "(SU) Mölndals sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SU) Nordhemskliniken",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SU) Rågården",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Capio Lundby Specialistsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Carlanderska",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SiV) Alingsås lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SiV) Angered Närsjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SiV) Högsbo sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SiV) Kungälvs sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Brinkåsen vuxenpsyk, Vänersborg",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Dalslands sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Lysekils sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Norra Älvsborgs Länssjukhus, Trollhättan",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Strömstads sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(NU) Uddevalla sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SkaS) Skaraborgs Sjukhus, Skövde",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "(SkaS) Skaraborgs Sjukhus, Falköping",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SkaS) Skaraborgs Sjukhus, Lidköping",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SkaS) Skaraborgs Sjukhus, Mariestad",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SÄS) Södra Älvsborgs Sjukhus, Borås",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "(SÄS) Södra Älvsborgs Sjukhus, Skene",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "namn": "Sydöstra",
+            "huvudmän":
+            [
+                {
+                    "namn": "Region Östergötland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Linköpings Universitetssjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Motala lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Vrinnevisjukhuset, Norrköping",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Dygnet runt",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Jönköpings län",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Länssjukhuset Ryhov, Jönköping",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Ja",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Höglandssjukhuset, Eksjö",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Värnamo sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Kalmar län",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Länssjukhuset i Kalmar",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Oskarshamns sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Västerviks sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "namn": "Södra",
+            "huvudmän":
+            [
+                {
+                    "namn": "Region Skåne",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Centralsjukuset Kristianstad",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Hässleholms sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Helsingborgs lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Ängelholms sjukhus",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Skånes Universitetssjukhus, Lund",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Ja",
+                            "provdata":
+                            {
+                                "nationellt format": "Ja",
+                                "eget format": "Ja"
+                            }
+                        },
+                        {
+                            "namn": "Skånes Universitetssjukhus, Malmö",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Lasarett i Landskrona",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Lasarett i Trelleborg",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Lasarett i Ystad",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Närsjukhust Simrishamn",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Halland",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Hallands sjukhus, Halmstad",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Hallands sjukhus, Kungsbacka",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Hallands sjukhus, Varberg",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Nej"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Blekinge",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Blekingesjukhuset, Karlshamn",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Nej",
+                                "alikvotering": "Nej"
+                            },
+                            "infrysning": "Nej",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Blekingesjukhuset, Karlskrona",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "namn": "Region Kronoberg",
+                    "sjukhus":
+                    [
+                        {
+                            "namn": "Centrallasarettet, Växjö",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        },
+                        {
+                            "namn": "Ljungby lasarett",
+                            "provbeställning":
+                            {
+                                "digital remiss": "Nej",
+                                "pappersremiss": "Ja"
+                            },
+                            "provhantering":
+                            {
+                                "centrifugering": "Vardagar, dagtid",
+                                "alikvotering": "Vardagar, dagtid"
+                            },
+                            "infrysning": "Ja",
+                            "långtidsförvaring": "Nej",
+                            "provdata":
+                            {
+                                "nationellt format": "Nej",
+                                "eget format": "Nej"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+    };
+
+        let activeFilters = {
+            provbeställning: new Set(),
+            provhantering: new Set(),
+            frysning: new Set(),
+            provdata: new Set()
+        };
+
+        function init() {
+            createFilterOptions();
+            renderMatrix();
+        }
+
+        function createFilterOptions() {
+            const provbestallningContainer = document.getElementById('provbestallningFilters');
+            createFilterCheckbox(provbestallningContainer, 'provbeställning', 'digital_remiss', 'Digital remiss');
+            createFilterCheckbox(provbestallningContainer, 'provbeställning', 'pappersremiss', 'Pappersremiss');
+
+            const provhanteringContainer = document.getElementById('provhanteringFilters');
+            createFilterCheckbox(provhanteringContainer, 'provhantering', 'centrifugering', 'Centrifugering');
+            createFilterCheckbox(provhanteringContainer, 'provhantering', 'alikvotering', 'Alikvotering');
+
+            const frysningContainer = document.getElementById('frysningFilters');
+            createFilterCheckbox(frysningContainer, 'frysning', 'infrysning', 'Infrysning');
+            createFilterCheckbox(frysningContainer, 'frysning', 'långtidsförvaring', 'Långtidsförvaring');
+
+            const provdataContainer = document.getElementById('provdataFilters');
+            createFilterCheckbox(provdataContainer, 'provdata', 'nationellt_format', 'Nationellt format');
+            createFilterCheckbox(provdataContainer, 'provdata', 'eget_format', 'Eget format');
+        }
+
+        function createFilterCheckbox(container, category, id, label) {
+            const option = document.createElement('div');
+            option.className = 'filter-option';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `filter_${category}_${id}`;
+            checkbox.addEventListener('change', () => toggleFilter(category, id, checkbox.checked));
+            
+            const labelEl = document.createElement('label');
+            labelEl.htmlFor = checkbox.id;
+            labelEl.textContent = label;
+            
+            option.appendChild(checkbox);
+            option.appendChild(labelEl);
+            
+            option.addEventListener('click', (e) => {
+                if (e.target !== checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    toggleFilter(category, id, checkbox.checked);
+                }
+            });
+            
+            container.appendChild(option);
+        }
+
+        function toggleFilter(category, filterId, isActive) {
+            if (isActive) {
+                activeFilters[category].add(filterId);
+            } else {
+                activeFilters[category].delete(filterId);
+            }
+            
+            updateFilterUI();
+            renderMatrix();
+        }
+
+        function updateFilterUI() {
+            const hasActiveFilters = Object.values(activeFilters).some(set => set.size > 0);
+            document.getElementById('clearBtn').style.display = hasActiveFilters ? 'block' : 'none';
+            
+            document.querySelectorAll('.filter-option').forEach(option => {
+                const checkbox = option.querySelector('input[type="checkbox"]');
+                if (checkbox.checked) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+        }
+
+        function clearAllFilters() {
+            activeFilters = {
+                provbeställning: new Set(),
+                provhantering: new Set(),
+                frysning: new Set(),
+                provdata: new Set()
+            };
+            
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+            
+            updateFilterUI();
+            renderMatrix();
+        }
+
+        function hospitalMatchesFilters(hospital) {
+            for (const filter of activeFilters.provbeställning) {
+                const key = filter.replace('_', ' ');
+                if (hospital.provbeställning[key] !== 'Ja') {
+                    return false;
+                }
+            }
+
+            for (const filter of activeFilters.provhantering) {
+                const key = filter;
+                if (!hospital.provhantering[key]) {
+                    return false;
+                }
+            }
+
+            for (const filter of activeFilters.frysning) {
+                if (hospital[filter] !== 'Ja') {
+                    return false;
+                }
+            }
+
+            for (const filter of activeFilters.provdata) {
+                const key = filter.replace('_', ' ');
+                if (hospital.provdata[key] !== 'Ja') {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function renderMatrix() {
+            const container = document.getElementById('matrixContainer');
+            
+            // Collect all hospitals and check filters
+            const allHospitals = [];
+            let regionColspans = [];
+            let huvudmanColspans = [];
+            
+            data.Sjukvårdsregioner.forEach(region => {
+                let regionHospitalCount = 0;
+                const regionHuvudmanData = [];
+                
+                region.huvudmän.forEach(huvudman => {
+                    const matchingHospitals = huvudman.sjukhus.filter(h => hospitalMatchesFilters(h));
+                    if (matchingHospitals.length > 0) {
+                        matchingHospitals.forEach(h => {
+                            allHospitals.push({
+                                region: region.namn,
+                                huvudman: huvudman.name,
+                                hospital: h
+                            });
+                        });
+                        regionHospitalCount += matchingHospitals.length;
+                        regionHuvudmanData.push({
+                            name: huvudman.name,
+                            count: matchingHospitals.length
+                        });
+                    }
+                });
+                
+                if (regionHospitalCount > 0) {
+                    regionColspans.push({
+                        name: region.namn,
+                        count: regionHospitalCount
+                    });
+                    huvudmanColspans.push(...regionHuvudmanData);
+                }
+            });
+
+            if (allHospitals.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <div class="no-results-text">Inga sjukhus matchar dina valda filter</div>
+                        <div class="no-results-hint">Prova att ta bort några filter för att se fler resultat</div>
+                    </div>
+                `;
+                document.getElementById('resultsSummary').querySelector('.results-summary-text').textContent = 
+                    'Inga matchande sjukhus';
+                return;
+            }
+
+            // Build table
+            let html = '<table class="matrix-table"><thead>';
+            
+            // Row 1: Sjukvårdsregioner
+            html += '<tr><th>Tjänster</th>';
+            regionColspans.forEach(region => {
+                html += `<th colspan="${region.count}">${region.name}</th>`;
+            });
+            html += '</tr>';
+            
+            // Row 2: Huvudmän
+            html += '<tr><th></th>';
+            huvudmanColspans.forEach(huvudman => {
+                html += `<th colspan="${huvudman.count}">${huvudman.name}</th>`;
+            });
+            html += '</tr>';
+            
+            // Row 3: Sjukhus
+            html += '<tr><th>Tjänst</th>';
+            allHospitals.forEach(item => {
+                html += `<th>${item.hospital.namn}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            // Category: Provbeställning
+            html += '<tr class="category-row"><th colspan="' + (allHospitals.length + 1) + '">Provbeställning</th></tr>';
+            html += '<tr><th>Digital remiss</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provbeställning['digital remiss'])}</td>`;
+            });
+            html += '</tr>';
+            
+            html += '<tr><th>Pappersremiss</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provbeställning['pappersremiss'])}</td>`;
+            });
+            html += '</tr>';
+
+            // Category: Provhantering
+            html += '<tr class="category-row"><th colspan="' + (allHospitals.length + 1) + '">Provhantering</th></tr>';
+            html += '<tr><th>Centrifugering</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provhantering.centrifugering || 'Nej')}</td>`;
+            });
+            html += '</tr>';
+            
+            html += '<tr><th>Alikvotering</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provhantering.alikvotering || 'Nej')}</td>`;
+            });
+            html += '</tr>';
+
+            // Category: Frysning & Förvaring
+            html += '<tr class="category-row"><th colspan="' + (allHospitals.length + 1) + '">Frysning & Förvaring</th></tr>';
+            html += '<tr><th>Infrysning</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.infrysning)}</td>`;
+            });
+            html += '</tr>';
+            
+            html += '<tr><th>Långtidsförvaring</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.långtidsförvaring)}</td>`;
+            });
+            html += '</tr>';
+
+            // Category: Provdata
+            html += '<tr class="category-row"><th colspan="' + (allHospitals.length + 1) + '">Provdata</th></tr>';
+            html += '<tr><th>Nationellt format</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provdata['nationellt format'])}</td>`;
+            });
+            html += '</tr>';
+            
+            html += '<tr><th>Eget format</th>';
+            allHospitals.forEach(item => {
+                html += `<td>${formatValue(item.hospital.provdata['eget format'])}</td>`;
+            });
+            html += '</tr>';
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+
+            // Update summary
+            const hasFilters = Object.values(activeFilters).some(set => set.size > 0);
+            const totalHospitals = data.Sjukvårdsregioner.reduce((sum, region) => 
+                sum + region.huvudmän.reduce((s, h) => s + h.sjukhus.length, 0), 0);
+            
+            if (hasFilters) {
+                document.getElementById('resultsSummary').querySelector('.results-summary-text').textContent = 
+                    `Visar ${allHospitals.length} av ${totalHospitals} sjukhus som matchar dina filter`;
+            } else {
+                document.getElementById('resultsSummary').querySelector('.results-summary-text').textContent = 
+                    `Visar alla ${allHospitals.length} sjukhus`;
+            }
+        }
+
+        function formatValue(value) {
+            if (value === 'Ja') {
+                return '<span class="status-yes">Ja</span>';
+            } else if (value === 'Nej') {
+                return '<span class="status-no">Nej</span>';
+            } else {
+                return `<span class="status-partial">${value}</span>`;
+            }
+        }
+
+        function exportResults() {
+            const allHospitals = [];
+            
+            data.Sjukvårdsregioner.forEach(region => {
+                region.huvudmän.forEach(huvudman => {
+                    huvudman.sjukhus.forEach(hospital => {
+                        if (hospitalMatchesFilters(hospital)) {
+                            allHospitals.push({
+                                region: region.namn,
+                                huvudman: huvudman.name,
+                                hospital: hospital
+                            });
+                        }
+                    });
+                });
+            });
+
+            let csvContent = 'Sjukvårdsregion,Huvudman,Sjukhus,Digital remiss,Pappersremiss,Centrifugering,Alikvotering,Infrysning,Långtidsförvaring,Nationellt format,Eget format\n';
+            
+            allHospitals.forEach(item => {
+                const h = item.hospital;
+                const row = [
+                    item.region,
+                    item.huvudman,
+                    h.namn,
+                    h.provbeställning['digital remiss'],
+                    h.provbeställning['pappersremiss'],
+                    h.provhantering.centrifugering || 'Nej',
+                    h.provhantering.alikvotering || 'Nej',
+                    h.infrysning,
+                    h.långtidsförvaring,
+                    h.provdata['nationellt format'],
+                    h.provdata['eget format']
+                ];
+                csvContent += row.map(cell => `"${cell}"`).join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'biobank_sverige_matris.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        document.getElementById('clearBtn').addEventListener('click', clearAllFilters);
+        document.getElementById('exportBtn').addEventListener('click', exportResults);
+
+        init();
+    </script>
+</body>
+</html>
